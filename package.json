@@ -1,0 +1,26 @@
+{
+  "name": "la-herramienta",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Suite de herramientas locales y gratuitas para el día a día. Sin suscripciones, sin nube, todo en tu PC.",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c blue,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "start": "npm run start -w server",
+    "setup": "npm install"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
