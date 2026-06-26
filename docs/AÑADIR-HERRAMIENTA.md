@@ -1,4 +1,4 @@
-# 🔌 Cómo añadir una herramienta
+# Cómo añadir una herramienta
 
 La Herramienta es modular: cada herramienta es un "plugin" con dos partes —
 su **backend** (carpeta en `server/`) y su **interfaz** (carpeta en `web/`).
@@ -28,7 +28,7 @@ const tool: Tool = {
     id: 'qr',                       // define la ruta /api/tools/qr
     name: 'Generador de QR',
     description: 'Convierte texto o enlaces en un código QR descargable.',
-    icon: '🔳',
+    icon: '[#]',                    // glifo ASCII, sin emojis
     status: 'ready',                // 'ready' = funcional, 'soon' = próximamente
     category: 'Utilidades',
   },
@@ -74,11 +74,11 @@ import QrTool from './qr/QrTool'
 
 export const toolComponents: Record<string, ComponentType> = {
   youtube: YoutubeTool,
-  qr: QrTool, // 👈 nueva línea
+  qr: QrTool, // <- nueva línea
 }
 ```
 
-## ✅ Listo
+## Listo
 
 Arranca con `npm run dev` y tu herramienta aparecerá como una tarjeta en el
 home, lista para usarse. Si pusiste `status: 'soon'` y sin `router`, saldrá como

@@ -18,9 +18,9 @@ app.get('/api/tools', (_req, res) => {
 })
 
 // Monta el router de cada herramienta bajo /api/tools/<id>.
-console.log('\n🔌 Herramientas cargadas:')
+console.log('\n[*] Herramientas cargadas:')
 for (const tool of tools) {
-  const tag = tool.meta.status === 'ready' ? '✅' : '🚧'
+  const tag = tool.meta.status === 'ready' ? '[OK]' : '[--]'
   if (tool.router) {
     app.use(`/api/tools/${tool.meta.id}`, tool.router)
   }
@@ -38,7 +38,7 @@ if (existsSync(webDist)) {
 
 const PORT = Number(process.env.PORT) || 4123
 app.listen(PORT, () => {
-  console.log(`\n🧰 La Herramienta — API lista en http://localhost:${PORT}`)
+  console.log(`\n>_ La Herramienta - API lista en http://localhost:${PORT}`)
   if (!existsSync(webDist)) {
     console.log('   Frontend en dev: http://localhost:5173\n')
   }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 interface Info {
   title: string
@@ -22,6 +22,19 @@ function formatDuration(seconds: number | null): string {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`
 }
 
+/** Spinner ASCII de la epoca: | / - \ (no spinner CSS redondo). */
+function useAsciiSpinner(active: boolean): string {
+  const [f, setF] = useState(0)
+  useEffect(() => {
+    if (!active) return
+    const id = setInterval(() => setF((x) => x + 1), 120)
+    return () => clearInterval(id)
+  }, [active])
+  return ['|', '/', '-', '\\'][f % 4]
+}
+
+const TOTAL_BLOCKS = 30
+
 export default function YoutubeTool() {
   const [url, setUrl] = useState('')
   const [info, setInfo] = useState<Info | null>(null)
@@ -33,6 +46,8 @@ export default function YoutubeTool() {
   const [stage, setStage] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [doneMsg, setDoneMsg] = useState<string | null>(null)
+
+  const spin = useAsciiSpinner(analyzing || downloading)
 
   async function analyze() {
     if (!url.trim()) return
@@ -63,7 +78,7 @@ export default function YoutubeTool() {
     setError(null)
     setDoneMsg(null)
     setProgress(0)
-    setStage('Iniciando…')
+    setStage('Iniciando...')
 
     try {
       const r = await fetch(`${API}/download`, {
@@ -85,18 +100,18 @@ export default function YoutubeTool() {
         if (job.status === 'done') {
           es.close()
           triggerFileDownload(jobId)
-          setDoneMsg('¡Listo! La descarga debería empezar automáticamente.')
+          setDoneMsg('Listo. La descarga deberia empezar automaticamente.')
           setDownloading(false)
         } else if (job.status === 'error') {
           es.close()
-          setError(job.error || 'La descarga falló.')
+          setError(job.error || 'La descarga fallo.')
           setDownloading(false)
         }
       }
 
       es.onerror = () => {
         es.close()
-        setError('Se perdió la conexión con el servidor durante la descarga.')
+        setError('Se perdio la conexion con el servidor durante la descarga.')
         setDownloading(false)
       }
     } catch (e) {
@@ -114,82 +129,117 @@ export default function YoutubeTool() {
     a.remove()
   }
 
+  const lit = Math.round((progress / 100) * TOTAL_BLOCKS)
+  const asciiFill = Math.round((progress / 100) * 12)
+  const asciiMeter = '[' + '#'.repeat(asciiFill) + '.'.repeat(12 - asciiFill) + ']'
+
   return (
-    <div className="panel">
-      <div className="input-row">
-        <input
-          className="input"
-          type="text"
-          placeholder="Pega aquí el enlace de YouTube (o de otra web)…"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && !analyzing && analyze()}
-        />
-        <button className="btn btn-ghost" onClick={analyze} disabled={analyzing || !url.trim()}>
-          {analyzing ? 'Analizando…' : 'Analizar'}
-        </button>
-      </div>
-
-      {info && (
-        <div className="preview">
-          {info.thumbnail && <img src={info.thumbnail} alt="" />}
-          <div className="preview-meta">
-            <strong>{info.title}</strong>
-            <span>
-              {info.uploader ? `${info.uploader} · ` : ''}
-              {formatDuration(info.duration)}
-            </span>
-          </div>
+    <div className="panel-tool">
+      <div className="group">
+        <span className="group-title">Enlace</span>
+        <div className="row">
+          <input
+            className="input"
+            type="text"
+            placeholder="http://www.youtube.com/watch?v=..."
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && !analyzing && analyze()}
+          />
+          <button className="btn" onClick={analyze} disabled={analyzing || !url.trim()}>
+            {analyzing ? `Analizando ${spin}` : 'Analizar'}
+          </button>
         </div>
-      )}
 
-      <label className="field-label">Formato</label>
-      <div className="segment">
-        <button className={mode === 'audio' ? 'active' : ''} onClick={() => setMode('audio')}>
-          🎵 Audio (MP3)
-        </button>
-        <button className={mode === 'video' ? 'active' : ''} onClick={() => setMode('video')}>
-          🎬 Vídeo (MP4)
-        </button>
+        {info && (
+          <div className="preview">
+            {info.thumbnail && (
+              <span className="preview-frame">
+                <img src={info.thumbnail} alt="" />
+              </span>
+            )}
+            <div className="preview-meta">
+              <strong>{info.title}</strong>
+              <span>
+                {info.uploader ? `${info.uploader}  ` : ''}
+                {formatDuration(info.duration)}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
-      {mode === 'video' && (
-        <>
-          <label className="field-label">Calidad máxima</label>
-          <select
-            className="select"
-            value={quality}
-            onChange={(e) => setQuality(Number(e.target.value))}
+      <div className="group">
+        <span className="group-title">Formato</span>
+        <div className="radios">
+          <button
+            className="radio"
+            onClick={() => setMode('audio')}
+            aria-pressed={mode === 'audio'}
           >
-            {(info?.qualities ?? [1080, 720, 480, 360]).map((q) => (
-              <option key={q} value={q}>
-                {q}p
-              </option>
-            ))}
-          </select>
-        </>
-      )}
+            <span className="mark">{mode === 'audio' ? '(•)' : '( )'}</span> Audio MP3
+          </button>
+          <button
+            className="radio"
+            onClick={() => setMode('video')}
+            aria-pressed={mode === 'video'}
+          >
+            <span className="mark">{mode === 'video' ? '(•)' : '( )'}</span> Video MP4
+          </button>
+        </div>
+
+        {mode === 'video' && (
+          <>
+            <label className="field-label">Calidad maxima:</label>
+            <select
+              className="select"
+              value={quality}
+              onChange={(e) => setQuality(Number(e.target.value))}
+            >
+              {(info?.qualities ?? [1080, 720, 480, 360]).map((q) => (
+                <option key={q} value={q}>
+                  {q}p
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+      </div>
 
       {downloading && (
-        <div className="progress">
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: `${progress}%` }} />
+        <div className="group">
+          <span className="group-title">Progreso</span>
+          <div className="progress">
+            {Array.from({ length: lit }, (_, i) => (
+              <span key={i} className="blk" />
+            ))}
           </div>
-          <div className="progress-text">
-            <span>{stage}</span>
-            <span>{Math.round(progress)}%</span>
+          <div className="lcd">
+            {asciiMeter} {String(Math.round(progress)).padStart(3, '0')}% &mdash; {stage} {spin}
           </div>
         </div>
       )}
 
-      {error && <div className="banner banner-error" style={{ marginTop: 18 }}>⚠️ {error}</div>}
+      {error && (
+        <div className="banner err">
+          <span className="bi">[!]</span>
+          {error}
+        </div>
+      )}
       {doneMsg && (
-        <div className="banner banner-success" style={{ marginTop: 18 }}>✅ {doneMsg}</div>
+        <div className="banner ok">
+          <span className="bi">[OK]</span>
+          {doneMsg}
+        </div>
       )}
 
       <div className="actions">
-        <button className="btn" onClick={startDownload} disabled={downloading || !url.trim()}>
-          {downloading ? 'Descargando…' : `Descargar ${mode === 'audio' ? 'MP3' : 'MP4'}`}
+        <button
+          className="btn default"
+          onClick={startDownload}
+          disabled={downloading || !url.trim()}
+        >
+          {downloading ? `Descargando ${spin}` : `Descargar ${mode === 'audio' ? 'MP3' : 'MP4'}`}
         </button>
       </div>
     </div>

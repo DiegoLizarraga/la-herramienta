@@ -6,7 +6,7 @@ const tool: Tool = {
     id: 'compressor',
     name: 'Compresor de imágenes y PDF',
     description: 'Reduce el peso de tus archivos manteniendo la calidad. Próximamente.',
-    icon: '🗜️',
+    icon: '>|<',
     status: 'soon',
     category: 'Archivos',
   },

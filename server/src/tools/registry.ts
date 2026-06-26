@@ -27,7 +27,7 @@ export async function loadTools(): Promise<Tool[]> {
     if (tool?.meta?.id) {
       tools.push(tool)
     } else {
-      console.warn(`⚠️  La carpeta tools/${entry.name} no exporta una herramienta válida.`)
+      console.warn(`[!] La carpeta tools/${entry.name} no exporta una herramienta válida.`)
     }
   }
 

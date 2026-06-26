@@ -203,7 +203,7 @@ const tool: Tool = {
     name: 'Descargador de YouTube',
     description:
       'Pega un enlace y descarga el audio (MP3) o el vídeo (MP4). Funciona con YouTube y cientos de webs.',
-    icon: '🎵',
+    icon: '|>',
     status: 'ready',
     category: 'Descargas',
   },

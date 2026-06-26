@@ -10,14 +10,16 @@ export default function Home({
 }) {
   return (
     <>
-      <section className="hero">
-        <h1>
-          Tus herramientas del día a día, <span className="grad">gratis</span> y locales.
-        </h1>
-        <p>Descarga, convierte y comprime sin suscripciones ni subir nada a la nube.</p>
+      <section className="splash">
+        <h1>LA HERRAMIENTA</h1>
+        <p className="sub">
+          Tus utilidades del dia a dia. 100% LOCAL, gratis, sin instalar y sin nube.
+        </p>
+        <span className="ver">v0.1 &mdash; C:\TOOLS\ listo.</span>
       </section>
 
-      <div className="tool-grid">
+      <div className="section-bar">PROGRAMAS DISPONIBLES</div>
+      <div className="icon-grid">
         {tools.map((tool) => (
           <ToolCard key={tool.id} tool={tool} onOpen={onOpen} />
         ))}

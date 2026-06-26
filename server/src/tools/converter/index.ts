@@ -10,7 +10,7 @@ const tool: Tool = {
     name: 'Convertidor de archivos',
     description:
       'Convierte entre formatos: imágenes (PNG ↔ JPG ↔ WebP) y documentos (PDF ↔ Word). Próximamente.',
-    icon: '🔄',
+    icon: '<->',
     status: 'soon',
     category: 'Archivos',
   },
